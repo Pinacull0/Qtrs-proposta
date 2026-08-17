@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Planejamento estratégico digital para loja de calçados. Quantarys.">
+  <link rel="icon" type="image/png" href="images/quantarys-logo.png">
+  <title>Planejamento Estratégico Digital | Quantarys</title>
+  <style>
+    :root {
+      --orange: #ff4d00;
+      --orange-light: #ff7a42;
+      --orange-soft: rgba(255, 77, 0, .12);
+      --black: #050505;
+      --surface: #0d0d0d;
+      --surface-2: #151515;
+      --line: rgba(255, 255, 255, .11);
+      --text: #f7f7f7;
+      --muted: #a0a0a0;
+      --font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      background: var(--black);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .noise,
+    .grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .grid {
+      z-index: 0;
+      opacity: .34;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, #000, transparent 88%);
+    }
+
+    .noise {
+      z-index: 1;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    }
+
+    .brand {
+      position: fixed;
+      z-index: 20;
+      top: max(22px, env(safe-area-inset-top));
+      left: clamp(20px, 4vw, 64px);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 11px;
+      box-shadow: 0 10px 32px rgba(255,77,0,.19);
+    }
+
+    .brand span {
+      font-weight: 760;
+      font-size: 1rem;
+      letter-spacing: -.035em;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 3px;
+      color: #707070;
+      font-size: .57rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(90px, 12vh, 126px) clamp(22px, 7vw, 110px) clamp(92px, 11vh, 112px);
+      visibility: hidden;
+      opacity: 0;
+      transform: translate3d(5%, 0, 0) scale(.985);
+      transition: opacity .52s var(--ease), transform .7s var(--ease), visibility 0s .7s;
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      width: min(52vw, 720px);
+      aspect-ratio: 1;
+      top: -36%;
+      right: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,77,0,.13), rgba(255,77,0,.025) 45%, transparent 70%);
+      filter: blur(8px);
+      transform: scale(.8);
+      transition: transform 1.3s var(--ease);
+    }
+
+    .slide.is-active {
+      visibility: visible;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: 0s;
+    }
+
+    .slide.is-before { transform: translate3d(-5%, 0, 0) scale(.985); }
+    .slide.is-active::before { transform: scale(1); }
+
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      width: min(1160px, 100%);
+      max-height: 100%;
+    }
+
+    .slide.is-active [data-animate] {
+      animation: reveal .72s var(--ease) both;
+      animation-delay: calc(var(--order, 0) * 80ms + 100ms);
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: var(--orange);
+      font-size: clamp(.68rem, .9vw, .82rem);
+      font-weight: 780;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 30px;
+      height: 2px;
+      background: var(--orange);
+      box-shadow: 0 0 18px rgba(255,77,0,.55);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1, h2, h3 {
+      margin-bottom: 0;
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+
+    h1 { max-width: 980px; font-size: clamp(3.25rem, 7.4vw, 7.6rem); }
+    h2 { max-width: 940px; font-size: clamp(2.6rem, 5vw, 5.5rem); }
+    h3 { font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.15; letter-spacing: -.025em; }
+
+    .accent { color: var(--orange); }
+    .outline { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.45); }
+
+    .lead {
+      max-width: 720px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.55vw, 1.35rem);
+      line-height: 1.55;
+    }
+
+    .intro-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 34px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.035);
+      color: #c7c7c7;
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+
+    .scope-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin-top: 22px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #b9b9b9;
+      background: rgba(255,255,255,.035);
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .scope-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #777; }
+    .scope-note--included { color: var(--orange-light); border-color: rgba(255,77,0,.28); background: var(--orange-soft); }
+    .scope-note--included::before { background: var(--orange); box-shadow: 0 0 12px rgba(255,77,0,.7); }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 28px;
+      margin-bottom: clamp(28px, 4vw, 50px);
+    }
+
+    .section-no {
+      color: rgba(255,255,255,.08);
+      font-size: clamp(4rem, 9vw, 8.5rem);
+      font-weight: 850;
+      line-height: .75;
+      letter-spacing: -.08em;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      position: relative;
+      min-height: 190px;
+      padding: clamp(22px, 2.5vw, 32px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.018));
+      box-shadow: 0 26px 70px rgba(0,0,0,.2);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      right: -45px;
+      bottom: -45px;
+      border-radius: 50%;
+      background: var(--orange);
+      opacity: .08;
+      filter: blur(2px);
+    }
+
+    .card--accent {
+      border-color: rgba(255,77,0,.35);
+      background: linear-gradient(145deg, rgba(255,77,0,.15), rgba(255,77,0,.035));
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255,77,0,.25);
+      border-radius: 12px;
+      color: var(--orange);
+      background: var(--orange-soft);
+    }
+
+    .icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .card p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: clamp(.83rem, 1vw, .96rem);
+      line-height: 1.55;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 24px;
+    }
+
+    .tag {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: #bdbdbd;
+      background: #0a0a0a;
+      font-size: .75rem;
+      font-weight: 650;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(440px, 1.08fr);
+      align-items: center;
+      gap: clamp(44px, 7vw, 100px);
+    }
+
+    .steps { display: grid; gap: 10px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .step b {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      color: var(--orange);
+      background: var(--orange-soft);
+      font-size: .75rem;
+    }
+
+    .step strong { display: block; margin: 1px 0 5px; font-size: .92rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+
+    .metric {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 30px 0 12px;
+    }
+
+    .metric strong { color: var(--orange); font-size: clamp(4rem, 8vw, 7.5rem); line-height: .75; letter-spacing: -.08em; }
+    .metric span { padding-bottom: 3px; color: #fff; font-size: 1rem; font-weight: 700; }
+
+    .budget {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      gap: 24px;
+      margin-top: 34px;
+      padding: 28px;
+      border: 1px solid rgba(255,77,0,.3);
+      border-radius: 18px;
+      background: linear-gradient(120deg, rgba(255,77,0,.15), rgba(255,77,0,.025));
+    }
+
+    .budget .divider { width: 1px; height: 52px; background: rgba(255,255,255,.13); }
+    .budget strong { display: block; color: var(--orange); font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -.06em; }
+    .budget small { color: var(--muted); font-size: .75rem; }
+
+    .channel-map {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 10px;
+    }
+
+    .channel {
+      display: grid;
+      place-items: center;
+      min-height: 92px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: #c9c9c9;
+      background: rgba(255,255,255,.025);
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .channel.center { color: #050505; background: var(--orange); border-color: var(--orange); box-shadow: 0 0 44px rgba(255,77,0,.18); }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px 22px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      position: relative;
+      padding-left: 22px;
+      color: #c8c8c8;
+      font-size: .84rem;
+      line-height: 1.4;
+    }
+
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      top: .38em;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      border: 2px solid var(--orange);
+      border-radius: 50%;
+    }
+
+    .campaigns {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 34px;
+    }
+
+    .campaign {
+      min-height: 122px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .campaign span { color: var(--orange); font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+    .campaign strong { font-size: .9rem; line-height: 1.15; }
+
+    .warning {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-top: 34px;
+      padding: clamp(24px, 3vw, 36px);
+      border: 1px solid rgba(255,77,0,.35);
+      border-radius: 20px;
+      background: linear-gradient(140deg, rgba(255,77,0,.14), rgba(255,255,255,.02));
+    }
+
+    .warning .icon { margin: 0; width: 56px; height: 56px; }
+    .warning p { margin: 4px 0 0; color: #bbb; font-size: clamp(.92rem, 1.2vw, 1.05rem); line-height: 1.55; }
+
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(5, auto 1fr);
+      align-items: center;
+      margin-top: 46px;
+    }
+
+    .journey strong { font-size: clamp(.8rem, 1.25vw, 1.05rem); }
+    .journey i { width: 100%; height: 1px; margin: 0 12px; background: linear-gradient(90deg, var(--orange), rgba(255,77,0,.15)); }
+    .journey i:last-child { display: none; }
+
+    .quote {
+      max-width: 1020px;
+      font-size: clamp(2.1rem, 4.6vw, 5rem);
+      font-weight: 760;
+      line-height: 1.05;
+      letter-spacing: -.055em;
+    }
+
+    .quote .accent { display: inline-block; }
+
+    .slide-count {
+      position: fixed;
+      z-index: 20;
+      top: max(31px, calc(env(safe-area-inset-top) + 9px));
+      right: clamp(20px, 4vw, 64px);
+      color: #777;
+      font-size: .72rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .12em;
+    }
+
+    .slide-count strong { color: #fff; font-weight: 750; }
+
+    .controls {
+      position: fixed;
+      z-index: 30;
+      right: clamp(20px, 4vw, 64px);
+      bottom: max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(15,15,15,.8);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .control:hover:not(:disabled) { color: var(--orange); border-color: rgba(255,77,0,.45); transform: translateY(-2px); }
+    .control:disabled { opacity: .28; cursor: default; }
+    .control svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .progress {
+      position: fixed;
+      z-index: 25;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--orange);
+      box-shadow: 0 0 18px rgba(255,77,0,.7);
+      transition: width .55s var(--ease);
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 20;
+      left: clamp(20px, 4vw, 64px);
+      bottom: max(32px, calc(env(safe-area-inset-bottom) + 8px));
+      color: #555;
+      font-size: .68rem;
+      letter-spacing: .04em;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 90px 24px 86px; overflow-y: auto; place-items: start center; }
+      .slide-inner { margin: auto 0; }
+      .section-head { grid-template-columns: 1fr; }
+      .section-no { display: none; }
+      .cards.three, .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; gap: 30px; }
+      .campaigns { grid-template-columns: repeat(3, 1fr); }
+      .journey { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+      .journey i { width: 1px; height: 15px; margin: 0 0 0 4px; background: linear-gradient(var(--orange), rgba(255,77,0,.15)); }
+    }
+
+    @media (max-width: 600px) {
+      .brand { top: max(15px, env(safe-area-inset-top)); left: 16px; }
+      .brand img { width: 34px; height: 34px; border-radius: 10px; }
+      .brand span { font-size: .9rem; }
+      .brand small { display: none; }
+      .slide-count { top: max(25px, calc(env(safe-area-inset-top) + 10px)); right: 16px; }
+      .slide { padding: 76px 16px 76px; }
+      h1 { font-size: clamp(2.7rem, 14vw, 4.15rem); }
+      h2 { font-size: clamp(2.25rem, 11vw, 3.25rem); }
+      .lead { margin-top: 19px; font-size: .95rem; }
+      .section-head { margin-bottom: 24px; }
+      .eyebrow { margin-bottom: 12px; }
+      .cards, .cards.three, .cards.four { grid-template-columns: 1fr; gap: 10px; }
+      .card { min-height: 0; padding: 19px; border-radius: 15px; }
+      .icon { width: 36px; height: 36px; margin-bottom: 18px; }
+      .cards.four .card { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; }
+      .cards.four .card .icon { grid-row: 1 / 3; margin: 0; }
+      .cards.four .card p { margin-top: 6px; }
+      .step { padding: 14px; }
+      .budget { grid-template-columns: 1fr; gap: 12px; padding: 20px; }
+      .budget .divider { width: 100%; height: 1px; }
+      .metric strong { font-size: 4.4rem; }
+      .channel-map { grid-template-columns: repeat(2, 1fr); padding: 0; }
+      .channel { min-height: 66px; }
+      .check-list { grid-template-columns: 1fr; }
+      .campaigns { grid-template-columns: repeat(2, 1fr); margin-top: 23px; }
+      .campaign { min-height: 100px; padding: 15px; }
+      .warning { grid-template-columns: 1fr; gap: 13px; margin-top: 22px; padding: 20px; }
+      .warning .icon { width: 42px; height: 42px; }
+      .hint { display: none; }
+      .controls { right: 16px; bottom: max(15px, env(safe-area-inset-bottom)); }
+      .control { width: 40px; height: 40px; }
+      .intro-meta { margin-top: 25px; }
+      .quote { font-size: clamp(2.1rem, 11vw, 3.3rem); }
+    }
+
+    @media (max-height: 690px) and (min-width: 601px) {
+      .slide { padding-top: 82px; padding-bottom: 72px; }
+      .section-head { margin-bottom: 24px; }
+      .card { min-height: 158px; padding: 22px; }
+      .icon { margin-bottom: 18px; }
+      .lead { margin-top: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="noise"></div>
+
+  <header>
+    <a class="brand" href="#1" aria-label="Quantarys, voltar ao início">
+      <img src="images/quantarys-logo.png" alt="Logo Quantarys">
+      <span>Quantarys<small>Estratégia digital</small></span>
+    </a>
+    <div class="slide-count" aria-live="polite"><strong id="currentSlide">01</strong> / <span id="totalSlides">14</span></div>
+  </header>
+
+  <main class="deck" id="deck">
+    <section class="slide is-active" aria-label="Capa">
+      <div class="slide-inner">
+        <div class="eyebrow" data-animate style="--order:0">Proposta de site + diagnóstico digital</div>
+        <h1 data-animate style="--order:1">Uma nova presença <span class="accent">digital.</span></h1>
+        <p class="lead" data-animate style="--order:2">Proposta para desenvolvimento do site da loja de calçados, acompanhada de um diagnóstico com recomendações para ampliar alcance, relacionamento e oportunidades.</p>
+        <div class="intro-meta" data-animate style="--order:3">
+          <span class="pill">Site</span><span class="pill">CMS de cortesia</span><span class="pill">SEO técnico</span><span class="pill">Diagnóstico estratégico</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Visão do plano">
+      <div class="slide-inner">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-animate style="--order:0">Escopo e diagnóstico</div>
+            <h2 data-animate style="--order:1">Uma entrega.<br><span class="outline">Quatro recomendações.</span></h2>
+          </div>
+          <div class="section-no" data-animate style="--order:2">05</div>
+        </div>
+        <div class="cards four">
+          <article class="card card--accent" data-animate style="--order:2"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 5v14"/></svg></div><h3>Site + CMS</h3><p><strong>Escopo da proposta:</strong> desenvolvimento do site, com o CMS próprio oferecido como cortesia.</p></article>
+          <article class="card" data-animate style="--order:3"><div class="icon"><svg viewBox="0 0 24 24"><path d="m4 12 16-7-5 15-3-6-8-2Z"/></svg></div><h3>Tráfego pago</h3><p><strong>Diagnóstico:</strong> recomendação de alcance segmentado, testes e aprendizado contínuo.</p></article>
+          <article class="card" data-animate style="--order:4"><div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M17.5 6.5h.01"/></svg></div><h3>Social media</h3><p><strong>Diagnóstico:</strong> recomendação para gerar desejo, confiança e lembrança de marca.</p></article>
+          <article class="card" data-animate style="--order:5"><div class="icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v11H9l-4 3V5Z"/></svg></div><h3>Canais + estratégia</h3><p><strong>Diagnóstico:</strong> recomendações para atendimento, dados e operação comercial.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Site com CMS: proposta">
+      <div class="slide-inner">
+        <div class="section-head">
+          <div><div class="eyebrow" data-animate style="--order:0">01. Site + CMS de cortesia</div><h2 data-animate style="--order:1">Um site profissional.<br><span class="accent">Autonomia como bônus.</span></h2><div class="scope-note scope-note--included" data-animate style="--order:2">Incluso na proposta</div></div>
+          <div class="section-no" data-animate style="--order:2">01</div>
+        </div>
+        <div class="cards three">
+          <article class="card card--accent" data-animate style="--order:2"><h3>O site será desenvolvido</h3><p>A entrega principal é um site profissional para a loja. Como cortesia, será disponibilizado o CMS próprio para que a equipe altere banners, produtos de vitrine, campanhas, textos, imagens, páginas e informações sem mexer em código.</p></article>
+          <article class="card" data-animate style="--order:3"><h3>Estrutura técnica</h3><p>O site contará com preparação para SEO, pixels de rastreamento, Analytics, captação de leads, integração com WhatsApp, comentários e proteção contra bots, spam e acessos abusivos.</p></article>
+          <article class="card" data-animate style="--order:4"><h3>CMS próprio como cortesia</h3><p>Desenvolvido conforme a necessidade real da loja, oferece mais controle, velocidade, segurança e liberdade de evolução, sem depender de temas, plugins e recursos genéricos de terceiros.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Site com CMS: execução e impacto">
+      <div class="slide-inner split">
+        <div>
+          <div class="eyebrow" data-animate style="--order:0">01. Entrega da proposta</div>
+          <h2 data-animate style="--order:1">Uma base digital <span class="accent">preparada para crescer.</span></h2>
+          <p class="lead" data-animate style="--order:2">O site será a entrega comercial. O painel administrativo será disponibilizado como cortesia para simplificar a rotina da equipe, enquanto a estrutura técnica prepara a presença digital da loja.</p>
+        </div>
+        <div class="steps">
+          <div class="step" data-animate style="--order:2"><b>01</b><div><strong>Painel administrativo</strong><p>Atualizações rápidas e independentes no dia a dia.</p></div></div>
+          <div class="step" data-animate style="--order:3"><b>02</b><div><strong>Fundação técnica</strong><p>SEO, velocidade, segurança e integrações desde a origem.</p></div></div>
+          <div class="step" data-animate style="--order:4"><b>03</b><div><strong>Impacto esperado</strong><p>Presença profissional, melhor posicionamento, mais dados e leads.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Tráfego pago: estratégia">
+      <div class="slide-inner">
+        <div class="section-head">
+          <div><div class="eyebrow" data-animate style="--order:0">02. Diagnóstico: tráfego pago</div><h2 data-animate style="--order:1">Alcance com direção.<br><span class="accent">Dados com propósito.</span></h2><div class="scope-note" data-animate style="--order:2">Recomendação, execução não inclusa</div></div>
+          <div class="section-no" data-animate style="--order:2">02</div>
+        </div>
+        <div class="cards four">
+          <article class="card" data-animate style="--order:2"><h3>Reconhecimento</h3><p>A recomendação é apresentar a marca para novos públicos e regiões, reduzindo a limitação do alcance orgânico.</p></article>
+          <article class="card card--accent" data-animate style="--order:3"><h3>Tráfego</h3><p>Campanhas poderiam gerar visitas qualificadas ao site e aumentar o número de pessoas em contato com a marca.</p></article>
+          <article class="card" data-animate style="--order:4"><h3>Leads</h3><p>A estratégia recomendada também pode estimular contatos pelo WhatsApp e formulários de captação.</p></article>
+          <article class="card" data-animate style="--order:5"><h3>Remarketing</h3><p>Outra possibilidade é reaproximar pessoas que já visitaram os canais ou demonstraram interesse na loja.</p></article>
+        </div>
+        <div class="tag-list" data-animate style="--order:6"><span class="tag">Meta Ads</span><span class="tag">Google Ads</span><span class="tag">Públicos</span><span class="tag">Regiões</span><span class="tag">Criativos</span><span class="tag">Produtos</span></div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Tráfego pago: investimento">
+      <div class="slide-inner split">
+        <div>
+          <div class="eyebrow" data-animate style="--order:0">02. Investimento recomendado</div>
+          <h2 data-animate style="--order:1">Começar, medir<br>e <span class="accent">otimizar.</span></h2>
+          <div class="scope-note" data-animate style="--order:2">Verba sugerida, não inclusa na proposta</div>
+          <div class="budget" data-animate style="--order:2">
+            <div><strong>R$ 450</strong><small>por mês</small></div><div class="divider"></div><div><strong>≈ R$ 15</strong><small>por dia</small></div>
+          </div>
+        </div>
+        <div>
+          <h3 data-animate style="--order:2">Referência para uma primeira fase de testes</h3>
+          <p class="lead" data-animate style="--order:3">Como parte do diagnóstico, recomenda-se este orçamento inicial para testar públicos, criativos, regiões, formatos, campanhas e canais de conversão. A gestão e execução da mídia não fazem parte desta proposta.</p>
+          <ul class="check-list" data-animate style="--order:4"><li>Mais exposição da loja</li><li>Novos potenciais clientes</li><li>Acessos constantes</li><li>Decisões guiadas por dados</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Social media: conteúdo">
+      <div class="slide-inner split">
+        <div>
+          <div class="eyebrow" data-animate style="--order:0">03. Diagnóstico: social media</div>
+          <h2 data-animate style="--order:1">Conteúdo que cria <span class="accent">desejo e lembrança.</span></h2>
+          <div class="scope-note" data-animate style="--order:2">Recomendação, serviço não incluso</div>
+          <div class="metric" data-animate style="--order:2"><strong>16–20</strong><span>conteúdos<br>por mês</span></div>
+          <p class="lead" data-animate style="--order:3">Volume recomendado, além de Stories recorrentes, para manter a marca presente mesmo antes do momento imediato de compra. A produção e gestão não estão inclusas na proposta.</p>
+        </div>
+        <div class="cards">
+          <article class="card card--accent" data-animate style="--order:2"><h3>Não apenas catálogo</h3><p>O diagnóstico recomenda conectar produtos e campanhas a tendências, dicas, vídeos de uso, bastidores, prova social e conteúdo institucional.</p></article>
+          <article class="card" data-animate style="--order:3"><h3>Relacionamento real</h3><p>A rede social pode construir desejo, confiança, conversa e lembrança para que a pessoa acompanhe a loja mesmo quando ainda não pretende comprar.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Social media: formatos e gestão">
+      <div class="slide-inner">
+        <div class="section-head"><div><div class="eyebrow" data-animate style="--order:0">03. Formatos recomendados</div><h2 data-animate style="--order:1">Formatos que mantêm<br>a marca <span class="accent">em movimento.</span></h2><div class="scope-note" data-animate style="--order:2">Diagnóstico, produção não inclusa</div></div><div class="section-no" data-animate style="--order:2">03</div></div>
+        <div class="tag-list" data-animate style="--order:2"><span class="tag">Reels</span><span class="tag">Carrosséis</span><span class="tag">Fotos</span><span class="tag">Produtos no pé</span><span class="tag">Combinações</span><span class="tag">Novidades</span><span class="tag">Campanhas</span><span class="tag">Bastidores</span><span class="tag">Educativos</span><span class="tag">Prova social</span></div>
+        <div class="cards three" style="margin-top:26px">
+          <article class="card" data-animate style="--order:3"><h3>Comunidade cuidada</h3><p>Recomenda-se gerenciar comentários, dúvidas, interações, possíveis reclamações e spam.</p></article>
+          <article class="card card--accent" data-animate style="--order:4"><h3>Identidade fortalecida</h3><p>O impacto esperado seria maior presença na rotina, engajamento e consistência de marca.</p></article>
+          <article class="card" data-animate style="--order:5"><h3>Conteúdo reaproveitável</h3><p>Os melhores materiais também poderiam ser aproveitados em futuras campanhas de tráfego pago.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Atendimento multicanal">
+      <div class="slide-inner split">
+        <div>
+          <div class="eyebrow" data-animate style="--order:0">04. Diagnóstico: atendimento e canais</div>
+          <h2 data-animate style="--order:1">Mais caminhos para <span class="accent">encontrar e conversar.</span></h2>
+          <p class="lead" data-animate style="--order:2">O diagnóstico recomenda diversificar os pontos de contato para reduzir a dependência de Instagram, WhatsApp ou loja física e multiplicar as oportunidades. A estruturação do atendimento não está inclusa.</p>
+          <div class="scope-note" data-animate style="--order:3">Recomendação, operação não inclusa</div>
+        </div>
+        <div class="channel-map">
+          <div class="channel" data-animate style="--order:2">WhatsApp</div><div class="channel" data-animate style="--order:3">Instagram</div><div class="channel" data-animate style="--order:4">Site</div>
+          <div class="channel" data-animate style="--order:5">Google</div><div class="channel center" data-animate style="--order:6">Cliente</div><div class="channel" data-animate style="--order:7">Telefone</div>
+          <div class="channel" data-animate style="--order:8">Loja física</div><div class="channel" data-animate style="--order:9">Formulários</div><div class="channel" data-animate style="--order:10">Campanhas</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Atendimento: processo e impacto">
+      <div class="slide-inner">
+        <div class="section-head"><div><div class="eyebrow" data-animate style="--order:0">04. Recomendações de atendimento</div><h2 data-animate style="--order:1">Cada contato precisa de<br>um <span class="accent">próximo passo.</span></h2><div class="scope-note" data-animate style="--order:2">Diagnóstico, execução não inclusa</div></div><div class="section-no" data-animate style="--order:2">04</div></div>
+        <div class="cards four">
+          <article class="card" data-animate style="--order:2"><h3>Padrões</h3><p>Recomenda-se criar respostas rápidas, padrões de atendimento e direcionamentos claros em todos os canais.</p></article>
+          <article class="card card--accent" data-animate style="--order:3"><h3>Leads</h3><p>Também se recomenda acompanhar os contatos e fazer follow-up de quem demonstrou interesse, mas não avançou.</p></article>
+          <article class="card" data-animate style="--order:4"><h3>Google atualizado</h3><p>A presença no Google deve manter localização, telefone, horários, fotos e avaliações sempre corretos.</p></article>
+          <article class="card" data-animate style="--order:5"><h3>Impacto esperado</h3><p>Mais oportunidades comerciais, atendimento organizado, menos dependência e mais facilidade para o cliente.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Estratégia interna: indicadores">
+      <div class="slide-inner split">
+        <div>
+          <div class="eyebrow" data-animate style="--order:0">05. Diagnóstico: estratégia interna</div>
+          <h2 data-animate style="--order:1">Marketing conectado à <span class="accent">realidade da loja.</span></h2>
+          <p class="lead" data-animate style="--order:2">Recomenda-se conectar marketing, atendimento e necessidades comerciais por meio de calendário, análise de produtos, prioridades e indicadores. A consultoria ou gestão contínua dessa estratégia não está inclusa.</p>
+          <div class="scope-note" data-animate style="--order:3">Recomendação, gestão não inclusa</div>
+        </div>
+        <div>
+          <h3 data-animate style="--order:2">Indicadores que a loja deve acompanhar</h3>
+          <ul class="check-list" data-animate style="--order:3"><li>Acessos ao site</li><li>Leads e origem dos contatos</li><li>Cliques no WhatsApp</li><li>Alcance e engajamento</li><li>Desempenho das campanhas</li><li>Produtos mais procurados</li><li>Melhores conteúdos</li><li>Comportamento no site</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Estratégia interna: campanhas proprietárias">
+      <div class="slide-inner">
+        <div class="eyebrow" data-animate style="--order:0">05. Recomendações de campanha</div>
+        <h2 data-animate style="--order:1">Campanhas próprias.<br><span class="accent">Decisões melhores.</span></h2>
+        <p class="lead" data-animate style="--order:2">Como recomendação do diagnóstico, a loja pode criar campanhas próprias e deixar de depender apenas das datas tradicionais, alinhando as ações ao estoque, à demanda e ao momento comercial.</p>
+        <div class="scope-note" data-animate style="--order:3">Ideias do diagnóstico, execução não inclusa</div>
+        <div class="campaigns">
+          <div class="campaign" data-animate style="--order:3"><span>01</span><strong>Semana do Mocassim</strong></div>
+          <div class="campaign" data-animate style="--order:4"><span>02</span><strong>Especial Inverno</strong></div>
+          <div class="campaign" data-animate style="--order:5"><span>03</span><strong>Semana do Conforto</strong></div>
+          <div class="campaign" data-animate style="--order:6"><span>04</span><strong>Preview da Nova Coleção</strong></div>
+          <div class="campaign" data-animate style="--order:7"><span>05</span><strong>Semana da Cliente</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Expectativas e próximos passos">
+      <div class="slide-inner">
+        <div class="eyebrow" data-animate style="--order:0">Expectativas sobre o diagnóstico</div>
+        <h2 data-animate style="--order:1">Consistência primeiro.<br><span class="accent">Previsibilidade depois.</span></h2>
+        <div class="warning" data-animate style="--order:2">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01M10.3 4.9 3.5 17a2 2 0 0 0 1.7 3h13.6a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+          <div><h3>As recomendações deste diagnóstico não representam garantia de aumento imediato de vendas.</h3><p>SEO, mídia, conteúdo e posicionamento dependem de constância, análise e otimização por parte dos responsáveis escolhidos pela loja. Os primeiros meses, incluindo um eventual investimento de R$ 450 mensais em mídia, são uma fase de aprendizado para aumentar, reduzir ou redistribuir o orçamento com mais precisão.</p></div>
+        </div>
+        <div class="journey" data-animate style="--order:3"><strong>Encontrar</strong><i></i><strong>Conhecer</strong><i></i><strong>Confiar</strong><i></i><strong>Lembrar</strong><i></i><strong>Entrar em contato</strong><i></i></div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Encerramento">
+      <div class="slide-inner">
+        <div class="eyebrow" data-animate style="--order:0">Proposta + visão de futuro</div>
+        <div class="quote" data-animate style="--order:1">O site é o primeiro passo para o consumidor <span class="accent">encontrar, conhecer e confiar</span> na loja.</div>
+        <p class="lead" data-animate style="--order:2">A proposta contempla o desenvolvimento do site e o CMS como cortesia. As demais frentes apresentadas formam um diagnóstico para orientar possíveis ações futuras da loja.</p>
+        <div class="intro-meta" data-animate style="--order:3"><span class="pill">Entrega: site</span><span class="pill">Cortesia: CMS</span><span class="pill">Complemento: diagnóstico</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint">Use as setas, espaço ou deslize para navegar</div>
+  <nav class="controls" aria-label="Navegação dos slides">
+    <button class="control" id="prev" aria-label="Slide anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="control" id="next" aria-label="Próximo slide"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </nav>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const prevButton = document.getElementById('prev');
+      const nextButton = document.getElementById('next');
+      const currentLabel = document.getElementById('currentSlide');
+      const totalLabel = document.getElementById('totalSlides');
+      const progressBar = document.getElementById('progressBar');
+      let current = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let wheelLocked = false;
+
+      totalLabel.textContent = String(slides.length).padStart(2, '0');
+
+      function showSlide(index, updateHash = true) {
+        const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
+        if (nextIndex === current && slides[current].classList.contains('is-active')) {
+          updateUI();
+          return;
+        }
+        current = nextIndex;
+        slides.forEach((slide, slideIndex) => {
+          slide.classList.toggle('is-active', slideIndex === current);
+          slide.classList.toggle('is-before', slideIndex < current);
+          slide.setAttribute('aria-hidden', slideIndex === current ? 'false' : 'true');
+        });
+        updateUI();
+        if (updateHash) history.replaceState(null, '', `#${current + 1}`);
+      }
+
+      function updateUI() {
+        currentLabel.textContent = String(current + 1).padStart(2, '0');
+        progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        prevButton.disabled = current === 0;
+        nextButton.disabled = current === slides.length - 1;
+      }
+
+      function readHash() {
+        const requested = Number(location.hash.replace('#', '')) - 1;
+        if (Number.isInteger(requested) && requested >= 0 && requested < slides.length) showSlide(requested, false);
+      }
+
+      prevButton.addEventListener('click', () => showSlide(current - 1));
+      nextButton.addEventListener('click', () => showSlide(current + 1));
+
+      document.addEventListener('keydown', (event) => {
+        if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); showSlide(current + 1); }
+        if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); showSlide(current - 1); }
+        if (event.key === 'Home') showSlide(0);
+        if (event.key === 'End') showSlide(slides.length - 1);
+      });
+
+      document.addEventListener('touchstart', (event) => {
+        touchStartX = event.changedTouches[0].clientX;
+        touchStartY = event.changedTouches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (event) => {
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        const deltaY = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) showSlide(current + (deltaX < 0 ? 1 : -1));
+      }, { passive: true });
+
+      document.addEventListener('wheel', (event) => {
+        if (wheelLocked || Math.abs(event.deltaY) < 24) return;
+        const activeSlide = slides[current];
+        const canScrollDown = activeSlide.scrollTop + activeSlide.clientHeight < activeSlide.scrollHeight - 2;
+        const canScrollUp = activeSlide.scrollTop > 2;
+        if ((event.deltaY > 0 && canScrollDown) || (event.deltaY < 0 && canScrollUp)) return;
+        wheelLocked = true;
+        showSlide(current + (event.deltaY > 0 ? 1 : -1));
+        window.setTimeout(() => { wheelLocked = false; }, 650);
+      }, { passive: true });
+
+      window.addEventListener('hashchange', readHash);
+      slides.forEach((slide, index) => slide.setAttribute('aria-hidden', index === 0 ? 'false' : 'true'));
+      readHash();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
